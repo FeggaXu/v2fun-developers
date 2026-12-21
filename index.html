@@ -46,6 +46,19 @@
 #vfdev .pill.sel{box-shadow:inset 0 0 0 1px var(--blue)}
 #vfdev footer{font-size:12px;color:var(--mut);padding:12px 4%;border-top:1px solid var(--line)}
 @container(max-width:700px){#vfdev .grid{grid-template-columns:1fr}#vfdev nav,#vfdev header{gap:6px 14px}#vfdev .hero{grid-template-columns:1fr}#vfdev .hero article{padding:21px}#vfdev .hero svg{max-height:165px}#vfdev nav button{padding:8px 0}#vfdev header b{width:100%}#vfdev .tile{padding:15px}}
+#vfdev .layout{display:grid;grid-template-columns:215px 1fr;gap:32px;margin-top:24px}
+#vfdev aside{display:flex;flex-direction:column;align-items:stretch;gap:2px}
+#vfdev aside small{margin:10px 0 3px;font-weight:bold}
+#vfdev aside button{padding:5px 12px}
+#vfdev .paths,#vfdev .guide{background:var(--soft);padding:16px 20px;border-radius:12px;margin:16px 0;font-size:13px}
+#vfdev .guide{margin:0 0 18px}
+#vfdev .paths .row{gap:8px;margin:6px 0}
+#vfdev .paths strong{min-width:76px}
+#vfdev .mod{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+#vfdev .mod p{margin:5px 0}
+#vfdev .mod a{color:var(--blue)}
+#vfdev select{padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+@container(max-width:700px){#vfdev .layout{grid-template-columns:1fr}#vfdev aside{flex-direction:row;flex-wrap:wrap}#vfdev aside small{width:100%}#vfdev aside button{padding:6px}}
 </style>
 <script>
 (()=>{
@@ -79,6 +92,40 @@ return `<svg viewBox="0 0 340 230" aria-label="机器人模型示意" role="img"
 function thumb(i){return `<div class="thumb" style="background:${['#dce6ff','#eae4ff','#cbf3ee'][i]}">${!i?art(2).replace('<svg ','<svg style="height:100%;width:100%" '):`<svg viewBox="0 0 240 110" style="height:100%;width:100%"><ellipse cx="120" cy="95" rx="56" ry="7" fill="#18348522"/>${i===1?[0,1,2].map(j=>`<g transform="translate(120 ${72-22*j}) scale(${1-j*.15})"><path fill="#7653ea" d="M-56 0v12l56 22V22"/><path fill="#4324b1" d="M56 0v12L0 34V22"/><path fill="#aa91ff" d="M-56 0L0-22 56 0 0 22Z"/></g>`).join(''):`<defs><linearGradient id="teal"><stop stop-color="#157577"/><stop offset=".35" stop-color="#85f5db"/><stop offset="1" stop-color="#147276"/></linearGradient></defs><rect x="63" y="75" width="114" height="15" fill="url(#teal)"/><ellipse cx="120" cy="90" rx="57" ry="12" fill="url(#teal)"/><ellipse cx="120" cy="75" rx="57" ry="13" fill="#eeffff"/><rect x="96" y="24" width="48" height="55" rx="11" fill="url(#teal)"/><rect x="108" y="10" width="24" height="15" rx="3" fill="#11535f"/><text x="120" y="57" font-size="10" text-anchor="middle" fill="#114453">V2FUN</text>`}</svg>`}</div>`}
 const b=(a,t,c='')=>`<button class="cursor-interaction ${c}" data-do="${a}">${t}</button>`,go=(a,t=a,c)=>b('go:'+a,t,c),link=(url,t)=>`<a href="${url}" target="_blank" rel="noopener">${t} ↗</a>`,back=(a,t)=>go(a,'← '+t,'back')
 function cards(){return '<div class="grid">'+recipes.map((r,i)=>b('recipe:'+i,thumb(i)+'<span>'+r[1]+' <b>↗</b></span><h3>'+r[0]+'</h3><p>'+r[2]+'</p>','tile')).join('')+'</div>'}
+const plan={
+Overview:['开发者首页','按你要做的事选择入口。','选择接入方式|Agent 用户安装 Skill，程序员调用 API，也可以先跟做示例。|Skills,API,Cookbook','看最终效果|展示三件作品和对应的制作方法。|Showcase','接入前准备|查看运行环境、接口规范和费用。|Integrations,Documentation,Pricing'],
+Skills:['Skill 列表','选择要交给 Agent 的能力。','能力卡片|展示名称、用途、示例图与交付文件。点击查看输入要求和限制。|detail','安装入口|知道要用哪个 Skill 时，可直接进入客户端选择。|setup','兼容环境|按 Codex、Claude Code、Cursor 查接入方法。|Integrations','配套教程|只展示使用此 Skill 的项目，点卡片进入对应教程。|recipe'],
+detail:['Skill 详情','判断 V2Fun AI 3D 能否完成你的任务。','效果与安装|展示成品、GLB 和源码交付说明，提供安装与 GitHub 源码入口。|setup,@repo','制作流程|拆分零件、生成与组装、导出前检查。','条件与限制|说明本地依赖、云端费用和不支持的任务。|Pricing','相关项目|选择一个项目查看具体素材与提示词。|recipe'],
+Integrations:['客户端接入','按已有的开发环境查看接入方法。','选择客户端|切换 Codex、Claude Code 或 Cursor，更新下方指引。','环境准备|说明在哪里打开项目、如何启动 Agent。','接入 Skill|带着已选客户端进入安装，也可先阅读能力详情。|setup,detail','示例项目|用选中的客户端跟做教程。|recipe'],
+setup:['安装 · 选择环境','把安装请求交给所选客户端。','确认客户端|沿用接入页选择，允许在这里切换。','安装指引|展示启动方式、依赖检查和写入范围。|@repo','复制安装请求|只复制文本，实际安装需在客户端确认。','进入验证|演示中点击模拟已安装，进入验证步骤。|verify'],
+verify:['安装 · 验证','确认 Agent 能读取 Skill。','验证提示词|只检查安装位置与依赖，不请求生成。','未识别|检查路径、权限和会话，返回安装。|setup','识别成功|点击模拟验证通过，进入完成页。|done'],
+done:['安装 · 完成','回到用户原本想做的项目。','就绪提示|标明客户端名称和模拟状态。','继续当前项目|从教程进入则回到原项目，其他入口推荐示例。|recipe','换个项目|回到全部教程重新选择。|Cookbook'],
+Cookbook:['教程列表','按目标成品选择一篇可跟做的教程。','项目卡片|展示成品图、输入文件、输出格式与任务简介。|recipe','所需能力|查看这些项目依赖的 Skill。|detail'],
+recipe:['教程详情','准备素材、运行任务并检查交付。','前置条件|显示所需 Skill、客户端和安装状态，缺少安装时保留项目再跳转。|detail,setup','准备输入|明确参考图、尺寸或文件名。','任务提示词|复制与当前项目匹配的指令，粘贴到客户端。','交付检查|展示预期文件，已模拟安装后可以预览结果。|result'],
+result:['示例交付','检查项目输出，继续练习。','模型与文件|展示示意图、GLB 和源码文件名，不提供虚假下载。','继续学习|返回步骤、切换下一篇或查看所有项目。|recipe,Cookbook'],
+Showcase:['作品展示','从喜欢的成品找到制作方法。','作品预览|逐个查看机器人、展台与商品底座。','制作信息|展示输入、输出和所用 Skill。|detail','复现作品|打开与当前作品对应的教程。|recipe'],
+API:['API 能力','选择要集成的功能，了解调用顺序。','能力目录|图生模型、格式转换、视频动捕分别列出输入与输出。|Documentation','请求流程|获取凭据、提交任务、查询状态、下载结果。|Console','接入前试用|用示例测试返回结构并了解计费。|Playground,Pricing'],
+Playground:['在线试用','体验一次图生模型请求，无需密钥。','示例输入|选择参考对象与输出格式。','模拟运行|本地生成请求示意，展示状态和预期文件名。','继续接入|查真实接口参数或了解密钥管理。|Documentation,Console'],
+Documentation:['开发文档','找到对应的技术参考。','快速开始|说明鉴权和异步任务，前往官方文档。|@docs','接口参考|跳转到模型生成与格式转换文档。|@model,@format','接入检查|返回在线试用或检查请求日志。|Playground,Logs'],
+Pricing:['费用说明','区分本地操作与云端调用的费用。','免费演示|复制文本、切换客户端和模拟运行不产生费用。','云端费用|生成前按服务、模型与参数核对官方价格。|@api','使用记录|按任务核对消耗。|Usage'],
+Console:['控制台','选择要管理的开发者资源。','API Keys|了解如何获取及保管服务端凭据。|Keys','Usage|按任务查看用量。|Usage','Request Logs|按请求编号检查状态与失败原因。|Logs'],
+Keys:['API Keys','安全地管理服务端接入凭据。','密钥管理|演示页不接收密钥，真实操作跳转官方入口。|@api','接入文档|查看鉴权方法与调用步骤。|Documentation'],
+Usage:['Usage 用量','了解消耗来自哪些任务。','任务统计|展示示例任务数量、成功数和积分消耗。','核对消耗|查看对应请求记录与计费说明。|Logs,Pricing'],
+Logs:['Request Logs 日志','定位任务失败原因。','请求列表|展示示例编号、任务类型、状态及报错。','排查问题|查参数文档或返回试用页。|Documentation,Playground']
+}
+const urls={repo:[repo,'GitHub'],api:['https://v2fun.ai/developers/api','官方 API'],docs:['https://doc.v2fun.ai/','官方文档'],model:['https://doc.v2fun.ai/api/core_functions/model-generation','模型生成'],format:['https://doc.v2fun.ai/api/core_functions/format-conversion','格式转换']}
+function dest(x){return x.startsWith('@')?link(...urls[x.slice(1)]):go(x,plan[x][0]+' →','sel')}
+function modules(x){return plan[x].slice(2).map((v,i)=>{let [t,d,to]=v.split('|');return '<div class="mod"><strong>0'+(i+1)+'　'+t+'</strong><p>'+d+'</p><div class="row">'+(to?to.split(',').map(dest).join(''):'')+'</div></div>'}).join('')}
+const groups=[['入口',['Overview']],['Agent 接入',['Skills','detail','Integrations','setup','verify','done']],['项目与教程',['Showcase','Cookbook','recipe','result']],['API 接入',['API','Playground','Documentation','Pricing']],['账户管理',['Console','Keys','Usage','Logs']]]
+function mapPage(){let x=s.focus||'Skills'
+return '<small>DEVELOPERS　 /　 设计评审</small><h1>页面结构与跳转</h1><p>选择页面查看模块顺序。蓝色链接打开目标页，顶部「页面结构」可随时返回。</p><div class="paths">'+[['安装 Skill','Skills','detail','setup','verify','done','recipe'],['跟做项目','Showcase','recipe','setup','verify','done','recipe','result'],['接入 API','API','Playground','Documentation','Keys','Usage','Logs']].map(([t,...l])=>'<div class="row"><strong>'+t+'</strong>'+l.map(n=>go(n,plan[n][0],'sel')).join(' › ')+'</div>').join('')+'</div><div class="layout"><aside>'+groups.map(([t,l])=>'<small>'+t+'</small>'+l.map(n=>b('focus:'+n,plan[n][0],x===n?'pill sel':'')).join('')).join('')+'</aside><article><div class="row"><h2 style="margin:0 auto 0 0">'+plan[x][0]+' · '+(plan[x].length-2)+' 个模块</h2>'+go(x,'打开原型 →','cta')+'</div><p>'+plan[x][1]+'</p>'+modules(x)+'</article></div>'}
+function extra(page){
+if(page==='Map')return mapPage()
+let out='<h1>'+plan[page][0]+'</h1><p>'+plan[page][1]+'</p>'
+if(page==='Playground')return out+'<div class="box"><h3>Image to 3D · 本地演示</h3><div class="row"><label>示例输入 <select id="object"><option>robot.png</option><option>stand.png</option><option>product.png</option></select></label><label>导出格式 <select id="format"><option>GLB</option><option>FBX</option></select></label>'+b('try','模拟运行 →','cta')+'</div><div class="code" id="response" aria-live="polite">选择输入后运行，结果会显示在这里。</div><div class="row">'+dest('Documentation')+dest('Console')+'</div></div>'
+if(page==='API')out+='<h2>可接入的能力</h2><div class="grid">'+['图片生成模型|参考图 → 带材质的模型','格式转换|已有模型 → 目标格式','视频动捕|人物视频 → BVH 动作文件'].map((v,i)=>'<div class="code"><h3>'+v.split('|')[0]+'</h3><p>'+v.split('|')[1]+'</p>'+dest(['@model','@format','@docs'][i])+'</div>').join('')+'</div>'
+if(page==='Usage'||page==='Logs')out+='<div class="box"><strong>示例数据 · 2 次请求 / 1 次成功 / 12 积分</strong><p>#001　图生模型　成功　12 积分</p><p>#002　格式转换　失败　0 积分 · 缺少输入文件</p></div>'
+return out+modules(page)}
 function view(){
 const a=agents[s.agent],ok=s.installed.includes(s.agent),r=recipes[s.r],page=s.page
 const install=b('install',ok?'管理安装 · '+a:'安装 Skill ↓','cta')
@@ -94,21 +141,26 @@ case 'Integrations':return '<h1>Integrations</h1><p>选择你的工作环境，�
 case 'setup':case 'verify':case 'done':{
 const phase=['setup','verify','done'].indexOf(page)
 return back(s.from,s.from==='recipe'?r[0]:s.from==='detail'?'V2Fun AI 3D':s.from)+'<h1>安装 V2Fun AI 3D</h1><div class="row" style="margin:18px 0">'+['选择客户端','验证安装','开始创作'].map((x,i)=>'<span class="'+(i===phase?'sel':'')+'">'+(i<phase?'✓':i+1)+'　'+x+'</span>').join('　›　')+'</div>'+(!phase?choices+'<div class="box"><h3>在 '+a+' 中发送安装请求</h3><p>'+['打开项目，新建 Codex 任务。','在项目目录启动 Claude Code。','打开项目，切换到 Agent 模式。'][s.agent]+' 复制下方内容，检查 Agent 给出的依赖和写入位置。</p>'+copy('请阅读 '+repo+' 的 README 和 SKILL.md，检查 '+a+' 的兼容性、依赖和安装目录。先列出将写入的文件，经我确认后再安装。不要读取密钥或调用付费生成。')+'<div class="row">'+go('verify','模拟已安装，下一步 →','cta')+link(repo,'查看源码')+'</div></div>':phase===1?'<div class="box"><h3>检查 '+a+' 是否识别 Skill</h3>'+copy('请列出当前可用的 Skills，确认能否读取 V2Fun AI 3D。只返回安装位置和缺失依赖，不执行生成。')+'<p>若没有识别到 Skill，请检查项目目录和访问权限，重新打开会话后再试。</p><div class="row">'+b('pass','模拟验证通过 ✓','cta')+go('setup','返回安装','sub')+'</div></div>':'<div class="box"><h3>✓ '+a+' 已就绪 · 模拟</h3><p>继续用 V2Fun AI 3D 完成「'+r[0]+'」。</p><div class="row">'+go('recipe',s.from==='recipe'?'返回当前教程 →':'开始第一篇教程 →','cta')+go('Cookbook','换个项目')+'</div></div>')}
-case 'Cookbook':case 'Showcase':return '<h1>'+page+'</h1><p>'+(page==='Showcase'?'从示例作品进入它的制作教程。':'选择一个项目，查看所需 Skill、输入文件和可复制的任务提示词。')+'</p><br>'+cards()+'<div class="box">'+go('detail','所需 Skill　 V2Fun AI 3D →')+'</div>'
+case 'Showcase':return '<h1>Showcase</h1><p>选择一件作品，查看如何复现。</p><br><div class="row">'+recipes.map((v,i)=>b('work:'+i,v[0],'pill '+(s.r===i?'sel':''))).join('')+'</div><div class="box">'+thumb(s.r)+'<h3>'+r[0]+'</h3><p>'+r[1]+' · '+r[2]+'</p><div class="row">'+b('recipe:'+s.r,'跟做这件作品 →','cta')+go('detail','V2Fun AI 3D →')+'</div></div>'
+case 'Cookbook':return '<h1>'+page+'</h1><p>'+(page==='Showcase'?'从示例作品进入它的制作教程。':'选择一个项目，查看所需 Skill、输入文件和可复制的任务提示词。')+'</p><br>'+cards()+'<div class="box">'+go('detail','所需 Skill　 V2Fun AI 3D →')+'</div>'
 case 'recipe':case 'result':return back('Cookbook','Cookbook')+'<h1>'+r[0]+'</h1><p>'+r[1]+'</p><div class="box"><div class="row">'+go('detail','V2Fun AI 3D ↗','sel')+b('agentpick',a+' ▾','pill')+(ok?'<small>✓ 已模拟安装</small>':install)+'</div>'+(s.pick?choices:'')+thumb(s.r)+(page==='result'?'<h3>✓ 模拟交付完成</h3><div class="code">'+r[4]+'</div><p>这是预设的交付示意，未生成实际文件。</p><div class="row">'+go('recipe','返回步骤','sub')+b('recipe:'+((s.r+1)%3),'下一个教程 →','cta')+'</div>':'<h3>1　准备输入</h3>'+['将机器人正面和侧面参考图放入项目目录。','新建空项目，确定层数和宽度。','把商品文件命名为 product.glb，放入项目目录。'][s.r]+'<h3>2　交给 '+a+'</h3>'+copy('请使用 V2Fun AI 3D。'+r[3]+' 任何付费调用前请先征得我同意。')+'<h3>3　检查结果</h3><p>预期文件　'+r[4]+'</p>'+(ok?go('result','模拟运行教程 →','cta'):b('install','安装后继续此教程 →','cta')))+'</div>'
-case 'Overview':return hero('V2Fun Developers','让 Agent 制作 3D 资产，或通过 API 把生成能力接入你的应用。',go('Skills','浏览 Skills →','cta')+go('API','探索 API'))+related
-default:return '<h1>'+page+'</h1><div class="box">'+({API:'在应用中提交生成任务、查询进度并下载模型。',Playground:'在接入前测试输入参数并预览结果。',Documentation:'查阅认证方式、请求参数和返回格式。',Pricing:'查看模型和任务的计费方式。',Console:'API Keys　 /　 Usage　 /　 Request Logs'})[page]+'<small>此处仅展示导航层级</small>'+link(page==='API'?'https://v2fun.ai/developers/api':'https://doc.v2fun.ai/','打开官方开发文档')+go('Skills','浏览 Skills →')+'</div>'
+case 'Overview':return hero('V2Fun Developers','让 Agent 制作 3D 资产，或通过 API 把生成能力接入你的应用。',go('Skills','浏览 Skills →','cta')+go('API','探索 API')+go('Cookbook','跟做教程'))+'<h2>从作品开始</h2>'+go('Showcase','查看作品展示 →','sel')+cards()+'<h2>接入前准备</h2><div class="row">'+['Integrations','Documentation','Pricing'].map(dest).join('')+'</div>'
+default:return extra(page)
 }}
 function render(){
-let active=['recipe','result'].includes(s.page)?'Cookbook':nav.includes(s.page)?s.page:'Skills'
-root.innerHTML='<header><b><svg width="28" height="24" viewBox="0 0 28 24"><path fill="#3655ff" d="M0 2h8l6 12 6-12h8L16 23h-5z"/><path fill="#88abff" d="M10 2h8l-4 8z"/></svg>V2FUN <strong>Developers</strong></b><small>交互原型</small>'+link(repo,'GitHub')+'</header>'+(s.section===4?'<nav>'+nav.map(x=>go(x,x,x===active?'sel':'')).join('')+'</nav>':'')+'<main>'+view()+'</main><footer>交互原型 · 安装、验证和生成均为模拟，未连接本机或扣费。外链会打开真实网站。</footer>'
+let active=s.page==='Map'?'': ['Keys','Logs','Usage'].includes(s.page)?'Console':['recipe','result'].includes(s.page)?'Cookbook':nav.includes(s.page)?s.page:'Skills'
+root.innerHTML='<header><b><svg width="28" height="24" viewBox="0 0 28 24"><path fill="#3655ff" d="M0 2h8l6 12 6-12h8L16 23h-5z"/><path fill="#88abff" d="M10 2h8l-4 8z"/></svg>V2FUN <strong>Developers</strong></b>'+go('Map','页面结构','sub')+'<small>交互原型</small>'+link(repo,'GitHub')+'</header>'+(s.section===4?'<nav>'+nav.map(x=>go(x,x,x===active?'sel':'')).join('')+'</nav>':'')+'<main>'+(s.page==='Map'?'':'<details class="guide"><summary>本页说明 · '+plan[s.page][0]+'　/　'+(plan[s.page].length-2)+' 个模块与跳转</summary><p>'+plan[s.page][1]+'</p>'+modules(s.page)+'</details>')+view()+'</main><footer>交互原型 · 安装、验证和生成均为模拟，未连接本机或扣费。外链会打开真实网站。</footer>'
 }
 root.onclick=async e=>{
 let el=e.target.closest('button');if(!el)return
 let [k,x]=el.dataset.do.split(':')
 if(k==='copy'){let node=el.parentElement.firstElementChild;try{await navigator.clipboard.writeText(node.innerText);el.textContent='已复制 ✓'}catch{let range=document.createRange();range.selectNodeContents(node);getSelection().removeAllRanges();getSelection().addRange(range);el.textContent='内容已选中，请手动复制'}return}
+if(k==='try'){let name=document.getElementById('object').value,format=document.getElementById('format').value;document.getElementById('response').textContent='模拟成功　输入 '+name+'　输出 '+name.split('.')[0]+'.'+format.toLowerCase()+'　消耗 0 积分';return}
+if(k==='work')s.r=+x
+if(k==='focus')s.focus=x
+if(k==='go'&&x==='Map'&&s.page!=='Map')s.focus=s.page
 s.pick=false
-if(k==='go'){s.section=4;s.page=x}
+if(k==='go'){if(['done','result'].includes(x)&&!s.installed.includes(s.agent))s.installed.push(s.agent);if(x==='setup'&&['recipe','detail','Skills','Integrations'].includes(s.page))s.from=s.page;s.section=4;s.page=x}
 
 if(k==='agentpick')s.pick=!root.querySelector('[data-do="agent:0"]')
 if(k==='agent')s.agent=+x
@@ -118,17 +170,17 @@ if(k==='pass'){if(!s.installed.includes(s.agent))s.installed.push(s.agent);s.pag
 if(k!=='agentpick'){
 const url='#/'+s.page+'/'+s.r+'/'+s.agent+'/'+s.from
 if(location.hash!==url)history.pushState(null,'',url)
-if(k!=='agent')window.scrollTo(0,0)
+if(k!=='agent'&&k!=='focus'&&k!=='work')window.scrollTo(0,0)
 }
 render()
+if(k==='focus'&&window.innerWidth<720)root.querySelector('.layout article').scrollIntoView()
 }
 function route(){
 const [page,r,a,from]=location.hash.slice(2).split('/')
-s.page=[...nav,'recipe','result','setup','verify','done','detail'].includes(page)?page:'Skills'
+s.page=[...Object.keys(plan),'Map'].includes(page)?page:'Map'
 s.r=/^[0-2]$/.test(r)?Number(r):0
 s.agent=/^[0-2]$/.test(a)?Number(a):0
 s.from=['Skills','Integrations','detail','recipe'].includes(from)?from:'detail'
-if(['result','done'].includes(s.page)&&!s.installed.includes(s.agent))s.page=s.page==='result'?'recipe':'setup'
 s.pick=false
 render()
 }
